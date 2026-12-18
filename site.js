@@ -88,8 +88,9 @@ for (let i = 1; i <= DADOS.total; i++) {
 
 let filtroFlash = "todos";
 let limiteFlashes = 8;
+const flashesDoFiltro = () => cartoes.filter((c) => filtroFlash === "todos" || c.dataset.cat.split("|").includes(filtroFlash));
 function mostrarFlashes() {
-  const doFiltro = cartoes.filter((c) => filtroFlash === "todos" || c.dataset.cat.split("|").includes(filtroFlash));
+  const doFiltro = flashesDoFiltro();
   cartoes.forEach((c) => { c.hidden = true; });
   doFiltro.slice(0, limiteFlashes).forEach((c) => { c.hidden = false; });
   maisFlashes.hidden = doFiltro.length <= limiteFlashes;
@@ -115,8 +116,9 @@ const tattoos = [...document.querySelectorAll(".tattoo")];
 const mais = document.getElementById("mais");
 let filtro = "todas";
 let limite = 8;
+const tattoosDoFiltro = () => tattoos.filter((t) => filtro === "todas" || t.dataset.cat === filtro);
 function mostrar() {
-  const doFiltro = tattoos.filter((t) => filtro === "todas" || t.dataset.cat === filtro);
+  const doFiltro = tattoosDoFiltro();
   tattoos.forEach((t) => { t.hidden = true; });
   doFiltro.slice(0, limite).forEach((t) => { t.hidden = false; });
   mais.hidden = doFiltro.length <= limite;
@@ -150,15 +152,15 @@ function passar(passo) {
   posicao = (posicao + passo + grupo.length) % grupo.length;
   mostrarAmpliada();
 }
-function abrirAmpliada(elemento, seletor) {
-  // só as fotos que estão aparecendo agora (respeita o filtro e o "ver mais")
-  grupo = [...document.querySelectorAll(seletor)].filter((e) => !e.closest("[hidden]"));
+function abrirAmpliada(elemento, lista) {
+  // todas as fotos do filtro escolhido, tenha apertado "ver mais" ou não
+  grupo = lista();
   posicao = Math.max(grupo.indexOf(elemento), 0);
   mostrarAmpliada();
   ampliada.showModal();
 }
-document.querySelectorAll(".tattoo").forEach((t) => t.addEventListener("click", () => abrirAmpliada(t, ".tattoo")));
-document.querySelectorAll(".desenho").forEach((t) => t.addEventListener("click", () => abrirAmpliada(t, ".desenho")));
+document.querySelectorAll(".tattoo").forEach((t) => t.addEventListener("click", () => abrirAmpliada(t, tattoosDoFiltro)));
+document.querySelectorAll(".desenho").forEach((t) => t.addEventListener("click", () => abrirAmpliada(t, () => flashesDoFiltro().map((c) => c.querySelector(".desenho")))));
 ampliada.querySelector(".ant").addEventListener("click", () => passar(-1));
 ampliada.querySelector(".prox").addEventListener("click", () => passar(1));
 document.addEventListener("keydown", (e) => {
