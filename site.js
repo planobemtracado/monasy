@@ -80,7 +80,8 @@ for (let i = 1; i <= DADOS.total; i++) {
     const opcao = opcoes[escolhida];
     const detalhes = opcao ? [opcao.tamanho, opcao.valor].filter(Boolean).join(", ") : "";
     const resto = detalhes ? ` (${detalhes})` : ". pode me passar o tamanho e o valor?";
-    enviar(`oi, mona! quero o flash #${numero}${nome ? ` "${nome}"` : ""}${resto} ♡`);
+    // o link no fim faz o WhatsApp mostrar a miniatura do flash na conversa
+    enviar(`oi, mona! quero o flash #${numero}${nome ? ` "${nome}"` : ""}${resto} ♡\nhttps://monasy.com.br/f/${numero}.html`);
   });
   listaFlashes.append(cartao);
   cartoes.push(cartao);
