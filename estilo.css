@@ -26,7 +26,8 @@ h2 em { font-size: .65em; }
 .capa { padding: 0; position: relative; }
 .capa img { display: block; width: 100%; height: calc(100vh - 90px); min-height: 420px; object-fit: cover; object-position: 50% 25%; }
 .capa-texto { position: absolute; inset: auto 0 0; padding: 90px 6vw 36px; color: #fff; background: linear-gradient(transparent, #2b1a05cc); }
-.capa-texto h1 { max-width: 760px; margin: 0 auto; }
+.capa-texto h1 { max-width: 760px; margin: 0 auto; text-align: center; font: italic 300 clamp(1.5rem, 3.4vw, 2.6rem)/1.45 Jost, sans-serif; text-shadow: 0 1px 12px #0006; }
+.capa-texto h1 strong { font-weight: 600; }
 .link { display: inline-block; margin-left: 20px; }
 .botao { display: inline-block; border: 0; border-radius: 99px; padding: 12px 28px; background: var(--marrom); color: #fff; font: 400 1rem Jost, sans-serif; text-decoration: none; cursor: pointer; }
 .botao:hover { background: var(--laranja); }
@@ -80,7 +81,7 @@ footer { padding: 32px 6vw 96px; text-align: center; background: var(--nude); }
   .logo img { height: 52px; }
   .capa img { height: 72vh; }
   .capa-texto { padding: 70px 6vw 24px; }
-  .capa-texto h1 { margin-bottom: 0; font-size: 1.7rem; }
+  .capa-texto h1 { font-size: 1.45rem; }
   .galeria, .flashes { grid-template-columns: 1fr 1fr; gap: 10px; }
   .flash { padding: 8px 8px 12px; font-size: .9rem; }
   .flash .botao { padding: 8px 14px; font-size: .9rem; }
