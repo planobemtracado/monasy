@@ -59,10 +59,10 @@ dialog form { display: block; max-width: none; margin: 0; text-align: center; }
 .flash img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: contain; border-radius: 10px; background: var(--creme); }
 .flash .num { position: absolute; left: 12px; bottom: 10px; font-size: .85rem; letter-spacing: .08em; color: var(--laranja); }
 .flash { grid-template-rows: auto 1fr; }
-.flash .info { display: flex; flex-direction: column; gap: 10px; padding: 0 6px; }
+.flash .info { display: flex; flex-direction: column; gap: 8px; padding: 0 4px; }
 .flash .info .botao { margin-top: auto; }
 .flash .rotulo { font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
-.flash h3 { font: italic 300 clamp(1.6rem, 2.4vw, 2rem)/1.15 var(--f-texto), sans-serif; }
+.flash h3 { font: italic 300 clamp(1.3rem, 1.9vw, 1.6rem)/1.15 var(--f-texto), sans-serif; }
 .respiro { display: block; width: 100%; height: 360px; object-fit: cover; }
 
 .historia { max-width: 660px; margin: 36px auto 0; }
@@ -95,14 +95,14 @@ footer { padding: 32px 6vw 96px; text-align: center; background: var(--nude); }
 }
 
 .botao:disabled { background: #b9a58c; cursor: default; }
-.flash .botao { width: 100%; padding: 14px 20px; border: 1.5px solid var(--marrom); background: none; color: var(--marrom); font-size: 1.05rem; }
+.flash .botao { width: 100%; padding: 9px 18px; border: 1.5px solid var(--marrom); background: none; color: var(--marrom); font-size: .95rem; }
 .flash .botao:hover { background: var(--marrom); color: #fff; }
 .flash .botao:disabled { border-color: #b9a58c; color: #b9a58c; background: none; }
-.tamanhos { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
-.tamanhos button, .tamanhos .unico { display: grid; gap: 2px; justify-items: start; padding: 10px 14px; border: 1.5px solid #e2d3c3; border-radius: 14px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.tamanhos { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px; }
+.tamanhos button, .tamanhos .unico { display: grid; gap: 2px; justify-items: start; padding: 7px 11px; border: 1.5px solid #e2d3c3; border-radius: 12px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .tamanhos .unico { cursor: default; }
-.tamanhos small { font-size: .9rem; opacity: .85; }
-.tamanhos strong { font-size: 1.3rem; font-weight: 500; color: var(--laranja); }
+.tamanhos small { font-size: .78rem; line-height: 1.2; opacity: .85; }
+.tamanhos strong { font-size: 1.05rem; line-height: 1.25; font-weight: 500; color: var(--laranja); }
 .tamanhos button[aria-pressed="true"], .tamanhos .unico { background: var(--marrom); border-color: var(--marrom); color: #fff; }
 .tamanhos button[aria-pressed="true"] strong, .tamanhos .unico strong { color: #fff; }
 
@@ -111,3 +111,24 @@ footer { padding: 32px 6vw 96px; text-align: center; background: var(--nude); }
 .modo-editor [data-t]:hover, .modo-editor #historia p:hover { outline: 2px dashed var(--laranja); outline-offset: 4px; }
 .modo-editor [data-t]:focus, .modo-editor #historia p:focus { outline: 2px solid var(--laranja); outline-offset: 4px; }
 .modo-editor .flutuante { position: static; display: inline-block; margin: 12px; }
+
+/* arrastar direto no site (editor) */
+.modo-editor section { position: relative; }
+.modo-editor .alca-secao { position: absolute; top: 10px; left: 10px; z-index: 6; padding: 5px 12px; border-radius: 99px; background: var(--laranja); color: #fff; font: 500 .8rem var(--f-texto), sans-serif; cursor: grab; opacity: 0; user-select: none; transition: opacity .15s; }
+.modo-editor section:hover > .alca-secao { opacity: 1; }
+.modo-editor [data-arrasto="tattoo"], .modo-editor [data-arrasto="info"], .modo-editor #respiro { cursor: grab; }
+.modo-editor #historia p { position: relative; padding-left: 30px; }
+.modo-editor #historia p::before { content: "⠿"; position: absolute; left: 4px; top: 0; color: var(--laranja); cursor: grab; opacity: 0; }
+.modo-editor #historia p:hover::before { opacity: 1; }
+.modo-editor #img-capa, .modo-editor #logo, .modo-editor #respiro { cursor: pointer; }
+.modo-editor #img-capa:hover, .modo-editor #logo:hover, .modo-editor #respiro:hover { outline: 3px dashed var(--laranja); outline-offset: -3px; }
+.modo-editor .capa-texto { pointer-events: none; }
+.modo-editor .capa-texto h1 { pointer-events: auto; }
+.modo-editor .alvo-antes { box-shadow: 0 -6px 0 var(--laranja); }
+.modo-editor .alvo-depois { box-shadow: 0 6px 0 var(--laranja); }
+.modo-editor .tattoo.alvo-antes, .modo-editor #lista-infos a.alvo-antes { box-shadow: -6px 0 0 var(--laranja); }
+.modo-editor .tattoo.alvo-depois, .modo-editor #lista-infos a.alvo-depois { box-shadow: 6px 0 0 var(--laranja); }
+.modo-editor.arrastando [data-t] { pointer-events: none; }
+.ferramenta-tattoo { position: absolute; z-index: 30; display: flex; flex-wrap: wrap; gap: 6px; width: 220px; padding: 8px; border-radius: 12px; background: #fff; box-shadow: 0 4px 18px #0005; font-size: .85rem; }
+.ferramenta-tattoo select { width: 100%; padding: 5px 8px; border: 1.5px solid var(--nude); border-radius: 8px; font: inherit; }
+.ferramenta-tattoo button { flex: 1; padding: 5px 8px; border: 1px solid var(--marrom); border-radius: 8px; background: #fff; color: var(--marrom); font: inherit; cursor: pointer; }

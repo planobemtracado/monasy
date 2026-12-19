@@ -80,6 +80,8 @@ quadro.addEventListener("load", () => {
   C = S.C;
   w.PREVIA = previa;
   w.aoEditar = aoEditar;
+  w.aoMudarEstrutura = aoMudarEstrutura;
+  w.pedirFoto = pedirFoto;
   original = JSON.stringify(C);
   S.aplicarImagens();
   S.montarTattoos();
@@ -287,20 +289,35 @@ function desenharVisual() {
     sel.value = C.tema[chave];
     return fazer("div", { class: "campo", style: "margin-bottom:10px" }, fazer("label", { for: "letra-" + tipo }, nome), sel);
   }));
-  const slots = [["capa", "foto grande do topo", 1800, "image/jpeg"], ["respiro", "foto das flores", 1800, "image/jpeg"], ["logo", "logo (fica com fundo transparente)", 800, "image/png"]];
-  $("#fotos-site").replaceChildren(...slots.map(([chave, nome, maximo, tipo]) => fazer("div", { class: "imagem-troca" },
+  $("#fotos-site").replaceChildren(...SLOTS_FOTO.map(([chave, nome]) => fazer("div", { class: "imagem-troca" },
     fazer("img", { src: S.fonte(C.imagens[chave]), alt: nome }),
     fazer("div", {}, fazer("div", {}, nome),
-      fazer("input", { type: "file", accept: "image/*", "aria-label": "trocar " + nome, onchange: async (e) => {
-        const arq = e.target.files[0];
-        if (!arq) return;
-        try {
-          C.imagens[chave] = await guardarFoto(arq, maximo, chave, tipo);
-          S.aplicarImagens();
-          desenharVisual();
-          mudou();
-        } catch { aviso("Essa foto não abriu. Use JPG ou PNG.", true); }
-      } })))));
+      fazer("input", { type: "file", accept: "image/*", "aria-label": "trocar " + nome, onchange: (e) => { if (e.target.files[0]) trocarImagem(chave, e.target.files[0]); } })))));
+}
+const SLOTS_FOTO = [["capa", "foto grande do topo", 1800, "image/jpeg"], ["respiro", "foto das flores", 1800, "image/jpeg"], ["logo", "logo (fica com fundo transparente)", 800, "image/png"]];
+async function trocarImagem(chave, arquivo) {
+  const [, nome, maximo, tipo] = SLOTS_FOTO.find((s) => s[0] === chave);
+  try {
+    C.imagens[chave] = await guardarFoto(arquivo, maximo, chave, tipo);
+    S.aplicarImagens();
+    desenharVisual();
+    mudou();
+    aviso(`${nome}: trocada!`);
+  } catch { aviso("Essa foto não abriu. Use JPG ou PNG.", true); }
+}
+// Clique na foto, direto no site: abre a escolha de arquivo.
+function pedirFoto(chave) {
+  const entrada = fazer("input", { type: "file", accept: "image/*" });
+  entrada.addEventListener("change", () => { if (entrada.files[0]) trocarImagem(chave, entrada.files[0]); });
+  entrada.click();
+}
+// Arrastou ou mexeu direto no site: atualiza as listas do painel.
+function aoMudarEstrutura() {
+  desenharTattoos();
+  desenharSecoes();
+  desenharHistoria();
+  desenharInfos();
+  mudou();
 }
 
 // ---------- whatsapp ----------

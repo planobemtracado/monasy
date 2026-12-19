@@ -97,7 +97,10 @@ function montarHistoria() {
     p.innerHTML = limparHtml(texto);
     return p;
   }));
-  if (EDITOR) lugar.querySelectorAll("p").forEach((p) => { p.contentEditable = "true"; p.spellcheck = false; });
+  if (EDITOR) {
+    lugar.querySelectorAll("p").forEach((p) => { p.contentEditable = "true"; p.spellcheck = false; });
+    decorar();
+  }
 }
 function montarInfos() {
   document.getElementById("lista-infos").replaceChildren(...(C.infos || []).map((i) => {
@@ -108,6 +111,7 @@ function montarInfos() {
     a.textContent = i.texto;
     return a;
   }));
+  decorar();
 }
 
 // Abre um link numa nova aba, como se fosse um clique (funciona melhor que window.open no celular).
@@ -266,10 +270,13 @@ function montarTattoos() {
   }));
   tattoos = [...galeria.children];
   mostrar();
+  decorar();
 }
 galeria.addEventListener("click", (e) => {
   const botao = e.target.closest(".tattoo");
-  if (botao) abrirAmpliada(botao, tattoosDoFiltro);
+  if (!botao) return;
+  if (EDITOR) ferramentaTattoo(botao);
+  else abrirAmpliada(botao, tattoosDoFiltro);
 });
 mais.addEventListener("click", () => { limite += 8; mostrar(); });
 
@@ -337,6 +344,118 @@ document.getElementById("form").addEventListener("submit", (evento) => {
   document.getElementById("aviso").textContent = "copie a mensagem abaixo e me envie no instagram @monasy";
 });
 
+// ---------- modo editor: arrastar direto no site ----------
+const ARRASTAVEIS = {
+  secao: { lista: () => C.secoes, indice: (el) => C.secoes.indexOf(el.id), refazer: () => aplicarSecoes(), vertical: true },
+  tattoo: { lista: () => C.tattoos, indice: (el) => [...galeria.children].indexOf(el), refazer: () => montarTattoos(), vertical: false },
+  paragrafo: { lista: () => C.historia, indice: (el) => [...el.parentNode.children].indexOf(el), refazer: () => montarHistoria(), vertical: true },
+  info: { lista: () => C.infos, indice: (el) => [...el.parentNode.children].indexOf(el), refazer: () => montarInfos(), vertical: false },
+};
+// Põe as alças e o "arrastável" nos elementos (de novo, sempre que o site remonta alguma parte).
+function decorar() {
+  if (!EDITOR) return;
+  (C.secoes || []).forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.dataset.arrasto = "secao";
+    if (el.tagName === "SECTION" && !el.querySelector(":scope > .alca-secao")) {
+      const alca = document.createElement("span");
+      alca.className = "alca-secao";
+      alca.contentEditable = "false";
+      alca.textContent = "⠿ mover esta parte do site";
+      alca.addEventListener("mousedown", () => { el.draggable = true; });
+      el.prepend(alca);
+    } else if (el.tagName === "IMG") {
+      el.draggable = true; // a foto das flores se arrasta inteira
+    }
+  });
+  galeria.querySelectorAll(".tattoo").forEach((b) => { b.dataset.arrasto = "tattoo"; b.draggable = true; b.querySelector("img").draggable = false; });
+  document.querySelectorAll("#lista-infos a").forEach((a) => { a.dataset.arrasto = "info"; a.draggable = true; });
+  document.querySelectorAll("#historia p").forEach((p) => { p.dataset.arrasto = "paragrafo"; });
+}
+function prepararArraste() {
+  let origem = null; // { tipo, el }
+  const limpar = () => document.querySelectorAll(".alvo-antes, .alvo-depois").forEach((e) => e.classList.remove("alvo-antes", "alvo-depois"));
+  // parágrafos: só se arrastam pela margem esquerda (o resto é para escrever)
+  document.getElementById("historia").addEventListener("mousedown", (e) => {
+    const p = e.target.closest("p");
+    if (p) p.draggable = e.clientX - p.getBoundingClientRect().left < 30;
+  });
+  document.addEventListener("dragstart", (e) => {
+    const el = e.target.closest ? e.target.closest("[data-arrasto]") : null;
+    if (!el || !el.draggable) return;
+    origem = { tipo: el.dataset.arrasto, el };
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", origem.tipo);
+    document.documentElement.classList.add("arrastando");
+  });
+  document.addEventListener("dragover", (e) => {
+    if (!origem) return;
+    const alvo = e.target.closest(`[data-arrasto="${origem.tipo}"]`);
+    limpar();
+    if (!alvo || alvo === origem.el) return;
+    e.preventDefault();
+    const r = alvo.getBoundingClientRect();
+    const depois = ARRASTAVEIS[origem.tipo].vertical ? e.clientY > r.top + r.height / 2 : e.clientX > r.left + r.width / 2;
+    alvo.classList.add(depois ? "alvo-depois" : "alvo-antes");
+    alvo.dataset.depois = depois ? "1" : "";
+  });
+  document.addEventListener("drop", (e) => {
+    if (!origem) return;
+    const alvo = e.target.closest(`[data-arrasto="${origem.tipo}"]`);
+    const cfg = ARRASTAVEIS[origem.tipo];
+    if (alvo && alvo !== origem.el) {
+      e.preventDefault();
+      const de = cfg.indice(origem.el);
+      let para = cfg.indice(alvo) + (alvo.dataset.depois ? 1 : 0);
+      if (de < para) para--;
+      if (de >= 0 && para >= 0 && de !== para) {
+        const lista = cfg.lista();
+        lista.splice(para, 0, lista.splice(de, 1)[0]);
+        cfg.refazer();
+        if (window.aoMudarEstrutura) window.aoMudarEstrutura();
+      }
+    }
+  });
+  document.addEventListener("dragend", () => {
+    if (origem && origem.el.tagName === "SECTION") origem.el.draggable = false;
+    document.querySelectorAll("#historia p").forEach((p) => { p.draggable = false; });
+    origem = null;
+    limpar();
+    document.documentElement.classList.remove("arrastando");
+  });
+}
+
+// Clicar numa foto da galeria (no editor) abre uma caixinha: categoria, mover e tirar.
+function ferramentaTattoo(botao) {
+  document.querySelectorAll(".ferramenta-tattoo").forEach((e) => e.remove());
+  const i = [...galeria.children].indexOf(botao);
+  const t = C.tattoos[i];
+  if (!t) return;
+  const caixa = document.createElement("div");
+  caixa.className = "ferramenta-tattoo";
+  const sel = document.createElement("select");
+  (C.categorias || []).forEach((c) => sel.append(new Option(c.nome, c.id)));
+  sel.value = t.cat;
+  sel.addEventListener("change", () => { t.cat = sel.value; montarTattoos(); window.aoMudarEstrutura && window.aoMudarEstrutura(); });
+  const botoes = [["◀", "para antes", () => { if (i > 0) { C.tattoos.splice(i - 1, 0, C.tattoos.splice(i, 1)[0]); } }],
+    ["▶", "para depois", () => { if (i < C.tattoos.length - 1) { C.tattoos.splice(i + 1, 0, C.tattoos.splice(i, 1)[0]); } }],
+    ["✕ tirar", "tirar do site", () => { C.tattoos.splice(i, 1); }]].map(([texto, titulo, fn]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = texto;
+    b.title = titulo;
+    b.addEventListener("click", () => { fn(); caixa.remove(); montarTattoos(); window.aoMudarEstrutura && window.aoMudarEstrutura(); });
+    return b;
+  });
+  caixa.append(sel, ...botoes);
+  const r = botao.getBoundingClientRect();
+  caixa.style.top = `${window.scrollY + r.top + 6}px`;
+  caixa.style.left = `${Math.max(6, Math.min(window.scrollX + r.left + 6, document.documentElement.clientWidth - 230))}px`;
+  document.body.append(caixa);
+}
+if (EDITOR) document.addEventListener("click", (e) => { if (!e.target.closest(".ferramenta-tattoo, .tattoo")) document.querySelectorAll(".ferramenta-tattoo").forEach((x) => x.remove()); });
+
 // Monta tudo a partir do conteudo.js.
 aplicarTema();
 aplicarTextos();
@@ -359,6 +478,14 @@ if (EDITOR) {
   document.addEventListener("input", (e) => {
     const el = e.target.closest("[data-t], #historia p");
     if (el && window.aoEditar) window.aoEditar(el);
+  });
+  prepararArraste();
+  decorar();
+  // clicar nas fotos grandes e no logo troca a foto
+  [["img-capa", "capa"], ["respiro", "respiro"], ["logo", "logo"]].forEach(([id, chave]) => {
+    const img = document.getElementById(id);
+    img.title = "clique para trocar a foto";
+    img.addEventListener("click", () => { if (window.pedirFoto) window.pedirFoto(chave); });
   });
 }
 window.SITE = { C, FONTES, fonte, limparHtml, aplicarTema, aplicarTextos, aplicarImagens, aplicarSecoes, aplicarContato, montarTattoos, montarHistoria, montarInfos };
