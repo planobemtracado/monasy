@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>painel dos flashes · monasy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Rozha+One&display=swap" rel="stylesheet">
+  <style>
+    :root { --marrom: #664511; --laranja: #d9531e; --nude: #dcb99b; --creme: #f8efe6; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 400 1rem/1.5 Jost, sans-serif; color: var(--marrom); background: var(--creme); }
+    header { position: sticky; top: 0; z-index: 5; padding: 12px 20px; background: var(--nude); box-shadow: 0 2px 10px #0002; }
+    h1 { margin: 0 0 8px; font: 400 1.6rem "Rozha One", serif; }
+    .linha { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+    .linha + .linha { margin-top: 8px; }
+    button, select, input { font: inherit; color: inherit; }
+    button { padding: 8px 16px; border: 0; border-radius: 99px; background: var(--marrom); color: #fff; cursor: pointer; }
+    button.claro { background: #fff; color: var(--marrom); border: 1px solid var(--marrom); }
+    button.principal { background: var(--laranja); }
+    select, input[type=text] { width: 100%; padding: 8px 10px; border: 1px solid #c9ad8d; border-radius: 10px; background: #fff; }
+    #situacao { font-weight: 500; }
+    #situacao.pendente { color: var(--laranja); }
+    .aviso { margin: 12px 20px 0; padding: 10px 14px; border-radius: 10px; background: #fff; font-size: .95rem; }
+    #massa { display: none; margin: 12px 20px 0; padding: 14px; border: 2px solid var(--laranja); border-radius: 12px; background: #fff; }
+    #massa.aberta { display: block; }
+    #massa .campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 10px 0; }
+    #massa label { font-size: .85rem; }
+    #grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; padding: 20px; }
+    .cartao { display: grid; gap: 8px; align-content: start; padding: 10px; background: #fff; border: 2px solid transparent; border-radius: 12px; }
+    .cartao.marcado { border-color: var(--laranja); }
+    .cartao.fora { opacity: .55; }
+    details.cats { border: 1px solid #c9ad8d; border-radius: 10px; background: #fff; }
+    details.cats summary { padding: 8px 10px; cursor: pointer; }
+    details.cats div { display: grid; gap: 2px; padding: 4px 12px 10px; }
+    details.cats label { font-size: .95rem; cursor: pointer; }
+    .cartao img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: contain; border-radius: 8px; background: var(--creme); cursor: zoom-in; }
+    .topo { display: flex; justify-content: space-between; align-items: center; font: 400 1.1rem "Rozha One", serif; }
+    .topo label { font: 400 .85rem Jost, sans-serif; cursor: pointer; }
+    .opcoes { display: grid; gap: 6px; }
+    .par { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; align-items: center; }
+    .par input[type=text] { min-width: 0; padding: 8px 8px; }
+    .par .x { padding: 4px 10px; background: #fff; color: var(--laranja); border: 1px solid var(--laranja); }
+    .par .x[hidden] { display: none; }
+    .par:has(.x[hidden]) { grid-template-columns: 1fr 1fr; }
+    .mais-tam { justify-self: start; padding: 4px 12px; font-size: .9rem; }
+    small { color: #8a6a3a; }
+    dialog { border: 0; border-radius: 10px; padding: 10px; text-align: center; }
+    dialog::backdrop { background: #000c; }
+    dialog img { display: block; max-width: 90vw; max-height: 82vh; margin-bottom: 8px; }
+    /* dentro do editar.html: sem título, sem botão de salvar (quem publica é o editor) */
+    .embutido h1, .embutido #salvar, .embutido .aviso { display: none; }
+    .embutido header { position: static; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>painel dos flashes</h1>
+    <div class="linha">
+      <button type="button" class="principal" id="salvar">salvar no site</button>
+      <span id="situacao"></span>
+      <span id="contagem"></span>
+    </div>
+    <div class="linha">
+      <label>mostrar: <select id="f-cat"></select></label>
+      <label><select id="f-status">
+        <option value="">em uso (sem os arquivados)</option>
+        <option value="disponivel">disponível</option>
+        <option value="reservado">reservado</option>
+        <option value="__semvalor">sem valor</option>
+        <option value="vendido">vendidos</option>
+        <option value="arquivado">arquivados</option>
+        <option value="__todos">todos, inclusive arquivados</option>
+      </select></label>
+      <button type="button" class="claro" id="marcar-todos">marcar todos os que aparecem</button>
+      <button type="button" class="claro" id="limpar-marcas">desmarcar</button>
+      <button type="button" class="claro" id="nova-cat">+ nova categoria</button>
+    </div>
+  </header>
+
+  <p class="aviso">Escreva direto nos campos: tudo é guardado sozinho neste navegador. Para o site ficar atualizado, clique em <b>salvar no site</b> e escolha o arquivo <b>flashes-dados.js</b> da pasta monasy (confirme "substituir").</p>
+
+  <section id="massa">
+    <b id="massa-titulo"></b>
+    <div class="campos">
+      <div>categorias
+        <div id="m-cats"></div>
+        <select id="m-modo"><option value="adicionar">somar às que já tem</option><option value="trocar">trocar pelas escolhidas</option></select>
+      </div>
+      <label>status<select id="m-status">
+        <option value="">(não mudar)</option>
+        <option value="disponivel">disponível</option>
+        <option value="reservado">reservado</option>
+        <option value="vendido">vendido</option>
+        <option value="arquivado">arquivado</option>
+      </select></label>
+      <label>coleção<input type="text" id="m-colecao" placeholder="(não mudar)"></label>
+    </div>
+    <label>tamanhos e valores (substitui os que o flash já tem)</label>
+    <div id="m-opcoes"></div><br>
+    <small>Só o que você preencher é aplicado; o resto fica como está.</small><br><br>
+    <button type="button" id="aplicar">aplicar aos marcados</button>
+  </section>
+
+  <main id="grade"></main>
+  <dialog id="ampliada"><img alt=""><form method="dialog"><button>fechar</button></form></dialog>
+
+  <script>
+    // ?v=... evita ficar com uma versão antiga em cache; ?embed é quando aberto dentro do editar.html.
+    const v = new URLSearchParams(location.search).get("v");
+    ["flashes-dados.js", "painel.js"].forEach((f) => document.write(`<script src="${f}${v ? "?v=" + v : ""}"><\/script>`));
+    if (new URLSearchParams(location.search).has("embed")) document.body.classList.add("embutido");
+  </script>
+</body>
+</html>

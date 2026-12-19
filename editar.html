@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>editor do site · monasy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Rozha+One&display=swap" rel="stylesheet">
+  <style>
+    :root { --marrom: #664511; --laranja: #d9531e; --nude: #dcb99b; --creme: #f8efe6; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body { display: flex; flex-direction: column; font: 400 .95rem/1.45 Jost, sans-serif; color: var(--marrom); background: #e9dccd; }
+    button, select, input, textarea { font: inherit; color: inherit; }
+    button { padding: 7px 14px; border: 0; border-radius: 99px; background: var(--marrom); color: #fff; cursor: pointer; }
+    button:disabled { opacity: .45; cursor: default; }
+    button.claro { background: #fff; color: var(--marrom); border: 1px solid var(--marrom); }
+    button.principal { background: var(--laranja); }
+    button.mini { padding: 3px 9px; border-radius: 8px; font-size: .85rem; }
+    input[type=text], input[type=url], select, textarea { width: 100%; padding: 7px 10px; border: 1.5px solid #c9ad8d; border-radius: 10px; background: #fff; }
+    textarea { resize: vertical; }
+
+    .barra { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 10px 16px; background: var(--nude); box-shadow: 0 2px 10px #0002; z-index: 2; }
+    .marca { font: 400 1.25rem "Rozha One", serif; margin-right: auto; }
+    #status { font-weight: 500; }
+    #status.pendente { color: var(--laranja); }
+    .visao { display: flex; gap: 0; }
+    .visao button { border-radius: 0; background: #fff; color: var(--marrom); border: 1px solid var(--marrom); }
+    .visao button:first-child { border-radius: 99px 0 0 99px; }
+    .visao button:last-child { border-radius: 0 99px 99px 0; border-left: 0; }
+    .visao button[aria-pressed="true"] { background: var(--marrom); color: #fff; }
+
+    .area { flex: 1; display: flex; min-height: 0; }
+    .previa { flex: 1; display: flex; justify-content: center; padding: 12px; min-width: 0; }
+    #site { width: 100%; height: 100%; border: 0; border-radius: 12px; background: #fff; box-shadow: 0 4px 24px #0003; }
+    .previa.celular #site { width: 390px; max-width: 100%; }
+    .painel { width: 440px; display: flex; flex-direction: column; background: var(--creme); border-left: 1px solid #c9ad8d; }
+    .painel.larga { width: min(940px, 64vw); }
+    .abas { display: flex; flex-wrap: wrap; gap: 4px; padding: 10px 10px 0; }
+    .abas button { border-radius: 10px 10px 0 0; background: #f0e2d2; color: var(--marrom); }
+    .abas button[aria-selected="true"] { background: #fff; font-weight: 500; }
+    .conteudo { flex: 1; overflow: auto; padding: 16px; background: #fff; }
+    .conteudo > section { display: none; }
+    .conteudo > section.ativa { display: block; }
+    #aba-flashes { padding: 0; height: 100%; }
+    .conteudo:has(#aba-flashes.ativa) { padding: 0; overflow: hidden; }
+    #quadro-flashes { width: 100%; height: 100%; border: 0; }
+    h2 { margin: 0 0 6px; font: 400 1.15rem "Rozha One", serif; }
+    h3 { margin: 22px 0 8px; font-size: 1rem; font-weight: 500; }
+    p.dica { margin: 4px 0 10px; font-size: .88rem; opacity: .85; }
+    .linha { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+    .linha > .cresce { flex: 1; min-width: 0; }
+    .linha .rotulo { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .linha.item { padding: 6px 8px; border: 1px solid #eadccd; border-radius: 10px; }
+    .duas { display: grid; gap: 4px; flex: 1; min-width: 0; }
+    .ferramentas { display: flex; gap: 6px; margin-bottom: 8px; }
+    .ferramentas button { background: #fff; color: var(--marrom); border: 1px solid var(--marrom); border-radius: 8px; min-width: 38px; }
+    .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+    .foto { padding: 5px; border: 1.5px solid #eadccd; border-radius: 10px; background: #fff; }
+    .foto.arrastando { opacity: .35; }
+    .foto.alvo { border-color: var(--laranja); }
+    .foto img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; cursor: grab; }
+    .foto select { margin-top: 4px; padding: 3px 6px; font-size: .8rem; }
+    .foto .acoes { display: flex; justify-content: space-between; margin-top: 4px; }
+    .cores { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .cores label, .campo { display: grid; gap: 4px; font-size: .9rem; }
+    input[type=color] { width: 100%; height: 38px; padding: 2px; border: 1.5px solid #c9ad8d; border-radius: 10px; background: #fff; }
+    .imagem-troca { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+    .imagem-troca img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; background: var(--nude); }
+
+    #aviso-topo { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); max-width: 90vw; padding: 12px 20px; border-radius: 12px; background: var(--marrom); color: #fff; box-shadow: 0 4px 20px #0005; z-index: 10; }
+    #aviso-topo[hidden] { display: none; }
+    #aviso-topo.erro { background: #a5260a; }
+    dialog { width: min(560px, 92vw); border: 0; border-radius: 16px; padding: 22px; background: var(--creme); color: var(--marrom); }
+    dialog::backdrop { background: #000a; }
+    dialog ol { padding-left: 20px; }
+    dialog li { margin-bottom: 6px; }
+    dialog .botoes { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+    @media (max-width: 900px) {
+      .area { flex-direction: column; }
+      .painel, .painel.larga { width: 100%; height: 55%; border-left: 0; border-top: 1px solid #c9ad8d; }
+      .previa { height: 45%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="barra">
+    <span class="marca">editor do site</span>
+    <div class="visao" role="group" aria-label="como ver">
+      <button type="button" data-visao="pc" aria-pressed="true">computador</button>
+      <button type="button" data-visao="cel" aria-pressed="false">celular</button>
+    </div>
+    <span id="status"></span>
+    <button type="button" class="claro" id="descartar">descartar mudanças</button>
+    <button type="button" class="principal" id="publicar">publicar</button>
+    <button type="button" class="claro" id="config" title="conexão com o GitHub">⚙ conexão</button>
+  </header>
+
+  <div class="area">
+    <main class="previa" id="previa"><iframe id="site" title="prévia do site"></iframe></main>
+    <aside class="painel" id="painel">
+      <nav class="abas" role="tablist">
+        <button type="button" role="tab" data-aba="textos" aria-selected="true">textos</button>
+        <button type="button" role="tab" data-aba="secoes" aria-selected="false">ordem</button>
+        <button type="button" role="tab" data-aba="tattoos" aria-selected="false">tattoos</button>
+        <button type="button" role="tab" data-aba="flashes" aria-selected="false">flashes</button>
+        <button type="button" role="tab" data-aba="visual" aria-selected="false">cores e fotos</button>
+        <button type="button" role="tab" data-aba="contato" aria-selected="false">whatsapp</button>
+      </nav>
+      <div class="conteudo">
+        <section id="aba-textos" class="ativa">
+          <h2>textos</h2>
+          <p class="dica">Clique em qualquer texto do site, ao lado, e escreva direto. Selecione uma parte para mudar o destaque:</p>
+          <div class="ferramentas">
+            <button type="button" id="negrito" title="negrito"><b>B</b></button>
+            <button type="button" id="italico" title="itálico"><i>I</i></button>
+            <button type="button" id="link" title="transformar em link">link</button>
+            <button type="button" id="sem-link" title="tirar o link">sem link</button>
+          </div>
+          <h3>parágrafos de "minha história"</h3>
+          <p class="dica">Para escrever, clique no parágrafo no site. Aqui você muda a ordem, apaga ou acrescenta.</p>
+          <div id="lista-historia"></div>
+          <button type="button" class="claro" id="novo-paragrafo">+ novo parágrafo</button>
+          <h3>links de "informações"</h3>
+          <div id="lista-infos"></div>
+          <button type="button" class="claro" id="novo-info">+ novo link</button>
+        </section>
+
+        <section id="aba-secoes">
+          <h2>ordem do site</h2>
+          <p class="dica">Suba e desça as partes do site, ou esconda as que não quer mostrar. A foto grande do topo sempre fica em cima.</p>
+          <div id="lista-secoes"></div>
+        </section>
+
+        <section id="aba-tattoos">
+          <h2>fotos das tattoos</h2>
+          <h3>categorias</h3>
+          <div id="lista-categorias"></div>
+          <div class="linha"><input type="text" id="nova-categoria" placeholder="nome da nova categoria"><button type="button" class="claro" id="criar-categoria">+ criar</button></div>
+          <h3>adicionar fotos</h3>
+          <div class="linha"><select id="cat-novas" class="cresce"></select></div>
+          <input type="file" id="arquivos-tattoo" accept="image/*" multiple>
+          <h3>ordem das fotos</h3>
+          <p class="dica">Arraste para mudar a ordem (ou use ◀ ▶). A primeira aparece primeiro no site. Escolha a categoria de cada foto embaixo dela.</p>
+          <div class="grade" id="grade-tattoos"></div>
+        </section>
+
+        <section id="aba-flashes"></section>
+
+        <section id="aba-visual">
+          <h2>cores</h2>
+          <div class="cores" id="cores"></div>
+          <h2 style="margin-top:22px">letras</h2>
+          <div id="letras"></div>
+          <h2 style="margin-top:22px">fotos do site</h2>
+          <div id="fotos-site"></div>
+        </section>
+
+        <section id="aba-contato">
+          <h2>whatsapp</h2>
+          <div class="campo"><label for="zap">número (com 55 e o DDD)</label><input type="text" id="zap" inputmode="numeric" placeholder="5531999999999"></div>
+          <div class="campo" style="margin-top:12px"><label for="msg">mensagem do botão "fazer orçamento"</label><textarea id="msg" rows="6"></textarea></div>
+          <p class="dica">Cada linha da mensagem vira uma linha no WhatsApp. A mensagem dos flashes é montada sozinha com o nome, o tamanho e o valor escolhidos.</p>
+          <p><a id="testar-zap" href="#" target="_blank" rel="noopener">testar no WhatsApp</a></p>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <div id="aviso-topo" hidden></div>
+
+  <dialog id="dialogo-config">
+    <h2>conexão com o GitHub</h2>
+    <p>Para publicar daqui, o editor precisa de uma "chave" do GitHub que só deixa mexer no repositório do site. Ela fica guardada só neste navegador. É só uma vez:</p>
+    <ol>
+      <li>Abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> (entre na conta que tem o site).</li>
+      <li>Em <b>Token name</b>, escreva <i>editor monasy</i>. Em <b>Expiration</b>, escolha <i>1 year</i>.</li>
+      <li>Em <b>Repository access</b>, marque <i>Only select repositories</i> e escolha o <b>monasy</b>.</li>
+      <li>Em <b>Permissions → Repository permissions</b>, ache <b>Contents</b> e mude para <i>Read and write</i>.</li>
+      <li>Clique em <b>Generate token</b>, copie o código que aparece e cole abaixo.</li>
+    </ol>
+    <div class="campo"><label for="cfg-repo">repositório</label><input type="text" id="cfg-repo" placeholder="usuario/monasy"></div>
+    <div class="campo" style="margin-top:10px"><label for="cfg-token">chave (token)</label><input type="text" id="cfg-token" autocomplete="off" spellcheck="false" placeholder="github_pat_..."></div>
+    <p id="cfg-resultado" class="dica"></p>
+    <div class="botoes">
+      <button type="button" class="claro" id="cfg-esquecer">apagar a chave</button>
+      <button type="button" class="claro" id="cfg-fechar">fechar</button>
+      <button type="button" class="principal" id="cfg-salvar">testar e guardar</button>
+    </div>
+  </dialog>
+
+  <script src="editar.js"></script>
+</body>
+</html>

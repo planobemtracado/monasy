@@ -1,9 +1,114 @@
-// Número que recebe os orçamentos, só dígitos, com 55 + DDD (ex.: 5531999999999).
-const WHATSAPP = "5531991980686";
-
-// Os flashes (nome, categoria, tamanho, valor, status) vêm de flashes-dados.js,
-// que o painel.html atualiza. Aqui não precisa mexer.
+// Textos, fotos, cores e ordem vêm de conteudo.js (quem edita é o editar.html).
+// Os flashes (nome, categoria, tamanho, valor, status) vêm de flashes-dados.js.
+// Aqui não precisa mexer.
+const C = window.CONTEUDO || {};
 const DADOS = window.FLASHES_DADOS || { total: 0, categorias: [], flashes: {} };
+// Dentro do editar.html o site abre com ?editor: os textos ficam editáveis e os links não navegam.
+const EDITOR = new URLSearchParams(location.search).has("editor");
+const WHATSAPP = () => String(C.whatsapp || "").replace(/\D/g, "");
+
+// Letras que dá para escolher no editor (nome no Google Fonts).
+const FONTES = {
+  titulo: ["Rozha One", "Playfair Display", "DM Serif Display", "Abril Fatface", "Cormorant Garamond", "Lora"],
+  texto: ["Jost", "Montserrat", "Raleway", "Nunito", "Figtree", "Cormorant Garamond"],
+  destaque: ["Dancing Script", "Caveat", "Pacifico", "Great Vibes", "Sacramento", "Satisfy"],
+};
+const FONTES_PADRAO = ["Rozha One", "Jost", "Dancing Script"];
+
+// Deixa passar só negrito, itálico, quebra de linha e link (o resto vira texto).
+function limparHtml(html) {
+  const caixa = document.createElement("template");
+  caixa.innerHTML = String(html ?? "");
+  const permitidas = new Set(["B", "STRONG", "I", "EM", "BR", "A"]);
+  (function limpar(no) {
+    [...no.childNodes].forEach((filho) => {
+      if (filho.nodeType === 3) return;
+      if (filho.nodeType !== 1) { filho.remove(); return; }
+      if (["SCRIPT", "STYLE", "IFRAME", "OBJECT"].includes(filho.tagName)) { filho.remove(); return; }
+      limpar(filho);
+      if (!permitidas.has(filho.tagName)) { filho.replaceWith(...filho.childNodes); return; }
+      const href = filho.tagName === "A" ? filho.getAttribute("href") || "" : "";
+      [...filho.attributes].forEach((a) => filho.removeAttribute(a.name));
+      if (filho.tagName === "A" && /^(https?:|mailto:|#)/i.test(href)) {
+        filho.setAttribute("href", href);
+        filho.target = "_blank";
+        filho.rel = "noopener";
+      }
+    });
+  })(caixa.content);
+  return caixa.innerHTML;
+}
+
+function carregarFonte(nome, tipo) {
+  if (!nome || FONTES_PADRAO.includes(nome)) return;
+  const id = "fonte-" + nome.replace(/\s+/g, "-");
+  if (document.getElementById(id)) return;
+  const pesos = tipo === "texto" ? ":ital,wght@0,300;0,400;0,500;1,300;1,600" : "";
+  const link = document.createElement("link");
+  link.id = id;
+  link.rel = "stylesheet";
+  link.href = `https://fonts.googleapis.com/css2?family=${nome.replace(/\s+/g, "+")}${pesos}&display=swap`;
+  document.head.append(link);
+}
+function aplicarTema() {
+  const t = C.tema || {};
+  const raiz = document.documentElement.style;
+  ["marrom", "laranja", "nude", "creme"].forEach((c) => { if (t[c]) raiz.setProperty("--" + c, t[c]); });
+  [["titulo", "fonteTitulo"], ["texto", "fonteTexto"], ["destaque", "fonteDestaque"]].forEach(([tipo, chave]) => {
+    if (!t[chave]) return;
+    carregarFonte(t[chave], tipo);
+    raiz.setProperty("--f-" + tipo, `"${t[chave]}"`);
+  });
+}
+function aplicarTextos() {
+  document.querySelectorAll("[data-t]").forEach((el) => {
+    const valor = (C.textos || {})[el.dataset.t];
+    if (valor == null) return;
+    if (el.hasAttribute("data-rico")) el.innerHTML = limparHtml(valor);
+    else el.textContent = valor;
+  });
+}
+// No editor, fotos novas ainda não publicadas aparecem pela prévia (window.PREVIA).
+const fonte = (caminho) => (window.PREVIA && window.PREVIA[caminho]) || caminho;
+function aplicarImagens() {
+  const i = C.imagens || {};
+  if (i.capa) document.getElementById("img-capa").src = fonte(i.capa);
+  if (i.respiro) document.getElementById("respiro").src = fonte(i.respiro);
+  if (i.logo) document.getElementById("logo").src = fonte(i.logo);
+}
+// Ordem das seções e quais ficam escondidas.
+function aplicarSecoes() {
+  const principal = document.getElementById("inicio");
+  const ocultas = new Set(C.ocultas || []);
+  (C.secoes || []).forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    principal.append(el);
+    el.hidden = ocultas.has(id);
+    const link = document.querySelector(`nav a[href="#${id}"]`);
+    if (link) link.hidden = ocultas.has(id);
+  });
+  document.querySelectorAll("[data-orcamento]").forEach((a) => { a.hidden = ocultas.has("orcamento"); });
+}
+function montarHistoria() {
+  const lugar = document.getElementById("historia");
+  lugar.replaceChildren(...(C.historia || []).map((texto) => {
+    const p = document.createElement("p");
+    p.innerHTML = limparHtml(texto);
+    return p;
+  }));
+  if (EDITOR) lugar.querySelectorAll("p").forEach((p) => { p.contentEditable = "true"; p.spellcheck = false; });
+}
+function montarInfos() {
+  document.getElementById("lista-infos").replaceChildren(...(C.infos || []).map((i) => {
+    const a = document.createElement("a");
+    a.href = i.url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = i.texto;
+    return a;
+  }));
+}
 
 // Abre um link numa nova aba, como se fosse um clique (funciona melhor que window.open no celular).
 function abrirLink(url) {
@@ -18,24 +123,20 @@ function abrirLink(url) {
 
 // Abre o WhatsApp com a mensagem pronta. Sem número, copia e leva ao Instagram.
 function enviar(texto) {
-  if (!WHATSAPP) return false;
-  abrirLink(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`);
+  if (!WHATSAPP()) return false;
+  abrirLink(`https://wa.me/${WHATSAPP()}?text=${encodeURIComponent(texto)}`);
   return true;
 }
 
 // Botões "fazer orçamento": abrem o WhatsApp já com a mensagem e os 4 itens para preencher.
-const MENSAGEM_ORCAMENTO = [
-  "oi, mona! quero fazer um orçamento ♡",
-  "01. minha ideia: ",
-  "02. tamanho em cm: ",
-  "03. preta ou colorida: ",
-  "04. local do corpo: ",
-].join("\n");
-document.querySelectorAll("[data-orcamento]").forEach((botao) => {
-  botao.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(MENSAGEM_ORCAMENTO)}`;
-  botao.target = "_blank";
-  botao.rel = "noopener";
-});
+function aplicarContato() {
+  const mensagem = C.mensagemOrcamento || "oi! quero fazer um orçamento ♡";
+  document.querySelectorAll("[data-orcamento]").forEach((botao) => {
+    botao.href = `https://wa.me/${WHATSAPP()}?text=${encodeURIComponent(mensagem)}`;
+    botao.target = "_blank";
+    botao.rel = "noopener";
+  });
+}
 
 const listaFlashes = document.getElementById("lista-flashes");
 const maisFlashes = document.getElementById("mais-flashes");
@@ -119,11 +220,12 @@ function mostrarFlashes() {
 maisFlashes.addEventListener("click", () => { limiteFlashes += 8; mostrarFlashes(); });
 mostrarFlashes();
 
-const filtros = document.querySelectorAll("[data-filtro]");
-const tattoos = [...document.querySelectorAll(".tattoo")];
 const mais = document.getElementById("mais");
+const galeria = document.getElementById("galeria");
+const filtrosTattoos = document.getElementById("filtros-tattoos");
+let tattoos = [];
 let filtro = "todas";
-let limite = 8;
+let limite = EDITOR ? Infinity : 8; // no editor aparecem todas, para ver a ordem
 const tattoosDoFiltro = () => tattoos.filter((t) => filtro === "todas" || t.dataset.cat === filtro);
 function mostrar() {
   const doFiltro = tattoosDoFiltro();
@@ -131,16 +233,45 @@ function mostrar() {
   doFiltro.slice(0, limite).forEach((t) => { t.hidden = false; });
   mais.hidden = doFiltro.length <= limite;
 }
-filtros.forEach((botao) => {
-  botao.addEventListener("click", () => {
-    filtros.forEach((b) => b.setAttribute("aria-pressed", String(b === botao)));
-    filtro = botao.dataset.filtro;
-    limite = 8;
-    mostrar();
-  });
+// (Re)monta os botões de categoria e as fotos a partir do conteudo.js.
+function montarTattoos() {
+  const categorias = C.categorias || [];
+  if (filtro !== "todas" && !categorias.some((c) => c.id === filtro)) filtro = "todas";
+  filtrosTattoos.replaceChildren(...[{ id: "todas", nome: (C.textos || {}).filtro_todas || "todas" }, ...categorias].map((c) => {
+    const botao = document.createElement("button");
+    botao.type = "button";
+    botao.textContent = c.nome;
+    botao.dataset.filtro = c.id;
+    botao.setAttribute("aria-pressed", String(c.id === filtro));
+    botao.addEventListener("click", () => {
+      filtrosTattoos.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === botao)));
+      filtro = c.id;
+      limite = EDITOR ? Infinity : 8;
+      mostrar();
+    });
+    return botao;
+  }));
+  const nomes = Object.fromEntries(categorias.map((c) => [c.id, c.nome]));
+  galeria.replaceChildren(...(C.tattoos || []).map((t, i) => {
+    const botao = document.createElement("button");
+    botao.type = "button";
+    botao.className = "tattoo";
+    botao.dataset.cat = t.cat;
+    const foto = document.createElement("img");
+    foto.src = fonte(t.arq);
+    foto.alt = `tattoo ${nomes[t.cat] || ""} ${i + 1}`.replace(/\s+/g, " ");
+    foto.loading = "lazy";
+    botao.append(foto);
+    return botao;
+  }));
+  tattoos = [...galeria.children];
+  mostrar();
+}
+galeria.addEventListener("click", (e) => {
+  const botao = e.target.closest(".tattoo");
+  if (botao) abrirAmpliada(botao, tattoosDoFiltro);
 });
 mais.addEventListener("click", () => { limite += 8; mostrar(); });
-mostrar();
 
 // Foto ampliada, com setas (e teclas ← →, e deslizar o dedo) para passar entre as fotos do mesmo grupo.
 const ampliada = document.getElementById("ampliada");
@@ -167,7 +298,6 @@ function abrirAmpliada(elemento, lista) {
   mostrarAmpliada();
   ampliada.showModal();
 }
-document.querySelectorAll(".tattoo").forEach((t) => t.addEventListener("click", () => abrirAmpliada(t, tattoosDoFiltro)));
 document.querySelectorAll(".desenho").forEach((t) => t.addEventListener("click", () => abrirAmpliada(t, () => flashesDoFiltro().map((c) => c.querySelector(".desenho")))));
 ampliada.querySelector(".ant").addEventListener("click", () => passar(-1));
 ampliada.querySelector(".prox").addEventListener("click", () => passar(1));
@@ -206,3 +336,29 @@ document.getElementById("form").addEventListener("submit", (evento) => {
   caixa.select();
   document.getElementById("aviso").textContent = "copie a mensagem abaixo e me envie no instagram @monasy";
 });
+
+// Monta tudo a partir do conteudo.js.
+aplicarTema();
+aplicarTextos();
+aplicarImagens();
+montarTattoos();
+montarHistoria();
+montarInfos();
+aplicarSecoes();
+aplicarContato();
+
+// Modo editor (usado pelo editar.html): textos editáveis direto no site, links sem navegar.
+if (EDITOR) {
+  document.documentElement.classList.add("modo-editor");
+  document.querySelectorAll("[data-t]").forEach((el) => {
+    el.contentEditable = "true";
+    el.spellcheck = false;
+    if (!el.hasAttribute("data-rico")) el.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); el.blur(); } });
+  });
+  document.addEventListener("click", (e) => { if (e.target.closest("a, button[data-t]")) e.preventDefault(); }, true);
+  document.addEventListener("input", (e) => {
+    const el = e.target.closest("[data-t], #historia p");
+    if (el && window.aoEditar) window.aoEditar(el);
+  });
+}
+window.SITE = { C, FONTES, fonte, limparHtml, aplicarTema, aplicarTextos, aplicarImagens, aplicarSecoes, aplicarContato, montarTattoos, montarHistoria, montarInfos };

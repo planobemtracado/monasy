@@ -3,10 +3,13 @@
   --creme: #f8efe6;
   --marrom: #664511;
   --laranja: #d9531e;
+  --f-titulo: "Rozha One";
+  --f-texto: Jost;
+  --f-destaque: "Dancing Script";
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; scroll-padding-top: 90px; }
-body { font: 300 1.05rem/1.7 Jost, sans-serif; color: var(--marrom); background: var(--creme); overflow-x: hidden; }
+body { font: 300 1.05rem/1.7 var(--f-texto), sans-serif; color: var(--marrom); background: var(--creme); overflow-x: hidden; }
 a { color: inherit; }
 
 .topo { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: center; justify-content: space-between; padding: 12px 6vw; background: var(--nude); }
@@ -16,20 +19,20 @@ nav a { text-decoration: none; }
 
 section { padding: 80px 6vw; text-align: center; }
 .faixa { background: #fff; }
-h1, h2 { font-family: "Rozha One", serif; font-weight: 400; line-height: 1; }
+h1, h2 { font-family: var(--f-titulo), serif; font-weight: 400; line-height: 1; }
 h2 { font-size: clamp(2.4rem, 6vw, 3.8rem); }
 h1 { font-size: clamp(1.6rem, 3.6vw, 2.8rem); line-height: 1.25; }
-h1 em, h2 em { display: block; font-family: "Dancing Script", cursive; font-style: normal; color: var(--laranja); }
+h1 em, h2 em { display: block; font-family: var(--f-destaque), cursive; font-style: normal; color: var(--laranja); }
 h2 em { font-size: .65em; }
 .sub { margin-top: 16px; }
 
 .capa { padding: 0; position: relative; }
 .capa img { display: block; width: 100%; height: calc(100vh - 90px); min-height: 420px; object-fit: cover; object-position: 50% 25%; }
 .capa-texto { position: absolute; inset: auto 0 0; padding: 90px 6vw 36px; color: #fff; background: linear-gradient(transparent, #2b1a05cc); }
-.capa-texto h1 { max-width: 760px; margin: 0 auto; text-align: center; font: italic 300 clamp(1.5rem, 3.4vw, 2.6rem)/1.45 Jost, sans-serif; text-shadow: 0 1px 12px #0006; }
+.capa-texto h1 { max-width: 760px; margin: 0 auto; text-align: center; font: italic 300 clamp(1.5rem, 3.4vw, 2.6rem)/1.45 var(--f-texto), sans-serif; text-shadow: 0 1px 12px #0006; }
 .capa-texto h1 strong { font-weight: 600; }
 .link { display: inline-block; margin-left: 20px; }
-.botao { display: inline-block; border: 0; border-radius: 99px; padding: 12px 28px; background: var(--marrom); color: #fff; font: 400 1rem Jost, sans-serif; text-decoration: none; cursor: pointer; }
+.botao { display: inline-block; border: 0; border-radius: 99px; padding: 12px 28px; background: var(--marrom); color: #fff; font: 400 1rem var(--f-texto), sans-serif; text-decoration: none; cursor: pointer; }
 .botao:hover { background: var(--laranja); }
 
 .filtros { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 32px 0; }
@@ -59,14 +62,14 @@ dialog form { display: block; max-width: none; margin: 0; text-align: center; }
 .flash .info { display: flex; flex-direction: column; gap: 10px; padding: 0 6px; }
 .flash .info .botao { margin-top: auto; }
 .flash .rotulo { font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
-.flash h3 { font: italic 300 clamp(1.6rem, 2.4vw, 2rem)/1.15 Jost, sans-serif; }
+.flash h3 { font: italic 300 clamp(1.6rem, 2.4vw, 2rem)/1.15 var(--f-texto), sans-serif; }
 .respiro { display: block; width: 100%; height: 360px; object-fit: cover; }
 
 .historia { max-width: 660px; margin: 36px auto 0; }
 .historia p + p { margin-top: 20px; }
 
 form { display: grid; gap: 20px; max-width: 560px; margin: 36px auto 0; text-align: left; }
-label b { font: 1.5rem "Rozha One", serif; color: var(--laranja); margin-right: 6px; }
+label b { font: 1.5rem var(--f-titulo), serif; color: var(--laranja); margin-right: 6px; }
 input, select, textarea { display: block; width: 100%; margin-top: 6px; padding: 12px 14px; border: 1.5px solid var(--marrom); border-radius: 12px; background: #fff; color: inherit; font: inherit; }
 input:focus, select:focus, textarea:focus { outline: 3px solid #d9531e55; border-color: var(--laranja); }
 input::placeholder, textarea::placeholder { color: #664511a0; }
@@ -102,3 +105,9 @@ footer { padding: 32px 6vw 96px; text-align: center; background: var(--nude); }
 .tamanhos strong { font-size: 1.3rem; font-weight: 500; color: var(--laranja); }
 .tamanhos button[aria-pressed="true"], .tamanhos .unico { background: var(--marrom); border-color: var(--marrom); color: #fff; }
 .tamanhos button[aria-pressed="true"] strong, .tamanhos .unico strong { color: #fff; }
+
+/* modo editor (editar.html) */
+.modo-editor [data-t], .modo-editor #historia p { cursor: text; }
+.modo-editor [data-t]:hover, .modo-editor #historia p:hover { outline: 2px dashed var(--laranja); outline-offset: 4px; }
+.modo-editor [data-t]:focus, .modo-editor #historia p:focus { outline: 2px solid var(--laranja); outline-offset: 4px; }
+.modo-editor .flutuante { position: static; display: inline-block; margin: 12px; }
