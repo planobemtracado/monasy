@@ -51,10 +51,15 @@ dialog form { display: block; max-width: none; margin: 0; text-align: center; }
 .prox { right: -8px; }
 .sozinha .seta, .sozinha .contador { display: none; }
 .flashes { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; max-width: 960px; margin: 32px auto 28px; }
-.flash { display: grid; gap: 8px; justify-items: center; align-content: start; padding: 12px 12px 16px; background: #fff; border-radius: 12px; }
-.flash .desenho { width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
-.flash img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: contain; border-radius: 8px; }
-.flash h3 { font: 400 1.3rem "Rozha One", serif; }
+.flash { display: grid; gap: 14px; align-content: start; padding: 12px 12px 18px; background: #fff; border-radius: 16px; text-align: left; }
+.flash .desenho { position: relative; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.flash img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: contain; border-radius: 10px; background: var(--creme); }
+.flash .num { position: absolute; left: 12px; bottom: 10px; font-size: .85rem; letter-spacing: .08em; color: var(--laranja); }
+.flash { grid-template-rows: auto 1fr; }
+.flash .info { display: flex; flex-direction: column; gap: 10px; padding: 0 6px; }
+.flash .info .botao { margin-top: auto; }
+.flash .rotulo { font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
+.flash h3 { font: italic 300 clamp(1.6rem, 2.4vw, 2rem)/1.15 Jost, sans-serif; }
 .respiro { display: block; width: 100%; height: 360px; object-fit: cover; }
 
 .historia { max-width: 660px; margin: 36px auto 0; }
@@ -82,13 +87,18 @@ footer { padding: 32px 6vw 96px; text-align: center; background: var(--nude); }
   .capa img { height: 72vh; }
   .capa-texto { padding: 70px 6vw 24px; }
   .capa-texto h1 { font-size: 1.45rem; }
-  .galeria, .flashes { grid-template-columns: 1fr 1fr; gap: 10px; }
-  .flash { padding: 8px 8px 12px; font-size: .9rem; }
-  .flash .botao { padding: 8px 14px; font-size: .9rem; }
+  .galeria { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .flashes { grid-template-columns: 1fr; gap: 16px; max-width: 460px; }
 }
 
-.flash h3 { text-align: center; line-height: 1.2; }
 .botao:disabled { background: #b9a58c; cursor: default; }
-.tamanhos { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-.tamanhos button { padding: 4px 12px; border: 1px solid var(--marrom); border-radius: 99px; background: none; color: inherit; font: inherit; font-size: .9rem; cursor: pointer; }
-.tamanhos button[aria-pressed="true"] { background: var(--marrom); color: #fff; }
+.flash .botao { width: 100%; padding: 14px 20px; border: 1.5px solid var(--marrom); background: none; color: var(--marrom); font-size: 1.05rem; }
+.flash .botao:hover { background: var(--marrom); color: #fff; }
+.flash .botao:disabled { border-color: #b9a58c; color: #b9a58c; background: none; }
+.tamanhos { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.tamanhos button, .tamanhos .unico { display: grid; gap: 2px; justify-items: start; padding: 10px 14px; border: 1.5px solid #e2d3c3; border-radius: 14px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.tamanhos .unico { cursor: default; }
+.tamanhos small { font-size: .9rem; opacity: .85; }
+.tamanhos strong { font-size: 1.3rem; font-weight: 500; color: var(--laranja); }
+.tamanhos button[aria-pressed="true"], .tamanhos .unico { background: var(--marrom); border-color: var(--marrom); color: #fff; }
+.tamanhos button[aria-pressed="true"] strong, .tamanhos .unico strong { color: #fff; }

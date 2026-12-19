@@ -56,19 +56,26 @@ for (let i = 1; i <= DADOS.total; i++) {
   const opcoes = (Array.isArray(info.opcoes) ? info.opcoes : [{ tamanho: info.tamanho, valor: info.valor }])
     .map((o) => ({ tamanho: String(o.tamanho || "").trim(), valor: formatarValor(o.valor) }))
     .filter((o) => o.tamanho || o.valor);
-  const descricao = (o) => [o.tamanho, o.valor].filter(Boolean).join(" · ");
   const reservado = info.status === "reservado";
   const cartao = document.createElement("article");
   cartao.className = "flash";
   // Um flash pode estar em várias categorias (aceita também o formato antigo, com uma só).
   const categoriasDoFlash = Array.isArray(info.categorias) && info.categorias.length ? info.categorias : [info.categoria || "outros"];
   cartao.dataset.cat = categoriasDoFlash.join("|");
-  cartao.innerHTML = `<button type="button" class="desenho"><img src="fotos/flashes/flash-${numero}.jpg" alt="${escapar(nome || "flash " + numero)}" loading="lazy"></button>
-    <h3>${nome ? escapar(nome) : "#" + numero}</h3>
-    <div class="tamanhos">${opcoes.length > 1
-      ? opcoes.map((o, k) => `<button type="button" aria-pressed="${k === 0}">${escapar(descricao(o))}</button>`).join("")
-      : `<p>${escapar(opcoes[0] ? descricao(opcoes[0]) : "valor sob consulta")}</p>`}</div>
-    <button type="button" class="botao" ${reservado ? "disabled" : ""}>${reservado ? "reservado" : "quero este ♡"}</button>`;
+  // Rótulo pequeno acima do nome: a coleção, se tiver; senão, as categorias.
+  const colecao = String(info.colecao || "").trim();
+  const rotulo = colecao || categoriasDoFlash.filter((c) => c !== "outros").join(" · ");
+  const chip = (o, k, tag) => `<${tag} ${tag === "button" ? `type="button" aria-pressed="${k === 0}"` : 'class="unico"'}>
+      ${o.tamanho ? `<small>${escapar(o.tamanho)}</small>` : ""}${o.valor ? `<strong>${escapar(o.valor)}</strong>` : ""}</${tag}>`;
+  cartao.innerHTML = `<button type="button" class="desenho"><img src="fotos/flashes/flash-${numero}.jpg" alt="${escapar(nome || "flash " + numero)}" loading="lazy"><span class="num">${numero}</span></button>
+    <div class="info">
+      ${rotulo ? `<p class="rotulo">${escapar(rotulo)}</p>` : ""}
+      <h3>${nome ? escapar(nome) : "flash #" + numero}</h3>
+      <div class="tamanhos">${opcoes.length > 1
+        ? opcoes.map((o, k) => chip(o, k, "button")).join("")
+        : chip(opcoes[0] || { tamanho: "", valor: "valor sob consulta" }, 0, "div")}</div>
+      <button type="button" class="botao" ${reservado ? "disabled" : ""}>${reservado ? "reservado" : "quero este ↗"}</button>
+    </div>`;
   let escolhida = 0;
   cartao.querySelectorAll(".tamanhos button").forEach((botao, k) => {
     botao.addEventListener("click", () => {
