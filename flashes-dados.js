@@ -3,7 +3,7 @@
 window.FLASHES_DADOS = {
  "total": 55,
  "categorias": [
-  "florais",
+  "botânica",
   "maternidade",
   "livros",
   "poesia na pele",
@@ -135,7 +135,7 @@ window.FLASHES_DADOS = {
     }
    ],
    "categorias": [
-    "florais"
+    "botânica"
    ]
   },
   "011": {
@@ -237,7 +237,7 @@ window.FLASHES_DADOS = {
    "status": "vendido",
    "opcoes": [],
    "categorias": [
-    "florais"
+    "botânica"
    ]
   },
   "020": {
@@ -250,7 +250,7 @@ window.FLASHES_DADOS = {
     }
    ],
    "categorias": [
-    "florais"
+    "botânica"
    ]
   },
   "021": {
@@ -328,7 +328,7 @@ window.FLASHES_DADOS = {
     }
    ],
    "categorias": [
-    "florais"
+    "botânica"
    ]
   },
   "027": {
@@ -341,7 +341,7 @@ window.FLASHES_DADOS = {
     }
    ],
    "categorias": [
-    "florais"
+    "botânica"
    ]
   },
   "028": {
@@ -453,7 +453,7 @@ window.FLASHES_DADOS = {
     }
    ],
    "categorias": [
-    "florais"
+    "botânica"
    ]
   },
   "037": {
@@ -470,7 +470,7 @@ window.FLASHES_DADOS = {
     }
    ],
    "categorias": [
-    "florais"
+    "botânica"
    ]
   },
   "038": {
@@ -483,7 +483,7 @@ window.FLASHES_DADOS = {
     }
    ],
    "categorias": [
-    "florais"
+    "botânica"
    ]
   },
   "039": {
@@ -496,7 +496,7 @@ window.FLASHES_DADOS = {
     }
    ],
    "categorias": [
-    "florais"
+    "botânica"
    ]
   },
   "040": {
@@ -509,7 +509,7 @@ window.FLASHES_DADOS = {
     }
    ],
    "categorias": [
-    "florais"
+    "botânica"
    ]
   },
   "041": {
@@ -522,7 +522,7 @@ window.FLASHES_DADOS = {
     }
    ],
    "categorias": [
-    "florais"
+    "botânica"
    ]
   },
   "042": {
@@ -530,7 +530,7 @@ window.FLASHES_DADOS = {
    "status": "vendido",
    "opcoes": [],
    "categorias": [
-    "florais"
+    "botânica"
    ]
   },
   "043": {
@@ -538,7 +538,7 @@ window.FLASHES_DADOS = {
    "status": "vendido",
    "opcoes": [],
    "categorias": [
-    "florais"
+    "botânica"
    ]
   },
   "044": {
@@ -551,7 +551,7 @@ window.FLASHES_DADOS = {
     }
    ],
    "categorias": [
-    "florais"
+    "botânica"
    ]
   },
   "045": {
@@ -585,7 +585,7 @@ window.FLASHES_DADOS = {
     }
    ],
    "categorias": [
-    "florais"
+    "botânica"
    ]
   },
   "048": {
@@ -611,7 +611,7 @@ window.FLASHES_DADOS = {
     }
    ],
    "categorias": [
-    "florais"
+    "botânica"
    ]
   },
   "050": {
@@ -624,7 +624,7 @@ window.FLASHES_DADOS = {
     }
    ],
    "categorias": [
-    "florais"
+    "botânica"
    ]
   },
   "051": {
@@ -637,7 +637,7 @@ window.FLASHES_DADOS = {
     }
    ],
    "categorias": [
-    "florais"
+    "botânica"
    ]
   },
   "052": {
@@ -654,7 +654,7 @@ window.FLASHES_DADOS = {
     }
    ],
    "categorias": [
-    "florais"
+    "botânica"
    ]
   },
   "053": {
